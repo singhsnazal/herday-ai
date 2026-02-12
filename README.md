@@ -35,5 +35,14 @@ HerDay AI is a voice-based AI companion that allows users to reflect on their da
 HerDay AI is not a medical or therapeutic tool. It is designed for emotional reflection and awareness only.
 
 ---
+outputss::
+<img width="1262" height="659" alt="Screenshot 2026-02-12 at 4 18 22 PM" src="https://github.com/user-attachments/assets/fa8e52c3-4a73-4147-bd14-5b3503e81c9d" />
 
-Built with ❤️ for emotional intelligence and self-awareness.
+<img width="1262" height="659" alt="Screenshot 2026-02-12 at 4 18 35 PM" src="https://github.com/user-attachments/assets/c39c5a99-e642-4f52-bd01-fc521d71cdcb" />
+
+Built<img width="1262" height<img width="1047" height="252" alt="Screenshot 2026-02-12 at 4 32 44 PM" src="https://github.com/user-attachments/assets/1f56e786-8d9c-4574-9720-dba32a9ab483" /><img width="1020" height="647" alt="Screenshot 2026-02-12 at 4 33 08 PM" src="https://github.com/user-attachments/assets/93d61539-51e7-454f-b8ec-d771dd0d055e" />
+
+<img width="1180" height="252" alt="Screenshot 2026-02-12 at 4 32 29 PM" src="https://github.com/user-attachments/assets/f9148264-26cd-4350-8350-5982bba7a7d7" /><img width="1020" height="647" alt="Screenshot 2026-02-12 at 4 33 00 PM" src="https://github.com/user-attachments/assets/453d7e77-3028-40cc-81a0-477e22eee7ca" />
+
+="659" alt="Screenshot 2026-02-12 at 4 32 13 PM" src="https://github.com/user-attachments/assets/c61bd7cd-1a64-4388-a658-6b882d5ff379" />
+ with ❤️ for emotional intelligence and self-awareness.
