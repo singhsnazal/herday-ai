@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+
+# Environment
+.env
+myenv/
+venv/
+
+# Logs
+emotion_log.csv
+
+# OS
+.DS_Store

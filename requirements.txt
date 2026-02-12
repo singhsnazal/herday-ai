@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-multipart
+jinja2
+python-dotenv
+groq
+openai-whisper
+torch
+transformers
+scipy
+numpy

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HerDay AI</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>HerDay AI</h1>
+        <p class="subtitle">Your Emotional Voice Companion</p>
+    </div>
+
+    <!-- 🎙 MAIN INTERACTION CARD -->
+    <div class="card main-card">
+
+        <div class="top-controls">
+            <div>
+                <label>Select Voice</label>
+                <select id="voiceSelect">
+                    <option value="male_smooth">Male Voice</option>
+                    <option value="female_soft">Female Voice</option>
+                    <option value="neutral">Neutral English</option>
+                </select>
+            </div>
+
+            <button class="mic-btn" onclick="startRecording()">🎙 Speak</button>
+        </div>
+
+        <div class="speech-controls">
+            <button onclick="pauseSpeech()">⏸</button>
+            <button onclick="resumeSpeech()">▶</button>
+            <button onclick="stopSpeech()">⏹</button>
+        </div>
+
+        <p id="status" class="status"></p>
+
+        <div class="response-box">
+            <div class="message">
+                <span class="label">You</span>
+                <p id="text"></p>
+            </div>
+
+            <div class="message">
+                <span class="label">Emotion</span>
+                <span id="emotion" class="emotion-badge"></span>
+            </div>
+
+            <div class="message">
+                <span class="label">HerDay</span>
+                <p id="reply"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📊 LOGS -->
+    <div class="card">
+        <h2>Emotional Logs</h2>
+        <div class="log-controls">
+            <select id="daySelect">
+                <option>Monday</option>
+                <option>Tuesday</option>
+                <option>Wednesday</option>
+                <option>Thursday</option>
+                <option>Friday</option>
+                <option>Saturday</option>
+                <option>Sunday</option>
+            </select>
+            <button onclick="getLogs()">View</button>
+        </div>
+        <div id="logs"></div>
+    </div>
+
+    <!-- 🧠 ANALYSIS -->
+    <div class="card">
+        <h2>Emotional Intelligence Dashboard</h2>
+
+        <div class="analysis-buttons">
+            <button onclick="getAverage()">📊 Emotion Summary</button>
+            <button onclick="getFeedback()">🧠 Growth Feedback</button>
+        </div>
+
+        <div id="analysisResult" class="analysis-box"></div>
+    </div>
+
+</div>
+
+<script>
+let mediaRecorder, audioChunks=[];
+
+// 🎙 Recording
+function startRecording(){
+
+    if(speechSynthesis.speaking){
+        speechSynthesis.cancel();
+    }
+
+    document.getElementById("status").innerText="Listening...";
+    document.getElementById("status").classList.add("listening");
+
+    navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.start();
+
+        mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);
+        mediaRecorder.onstop=()=>{
+            const blob=new Blob(audioChunks,{type:"audio/wav"});
+            audioChunks=[];
+            sendAudio(blob);
+        };
+
+        setTimeout(()=>mediaRecorder.stop(),5000);
+    });
+}
+
+function sendAudio(blob){
+    let formData=new FormData();
+    formData.append("audio", blob);
+
+    fetch("/reflect",{method:"POST",body:formData})
+    .then(res=>res.json())
+    .then(data=>{
+
+        document.getElementById("status").innerText="";
+        document.getElementById("status").classList.remove("listening");
+
+        document.getElementById("text").innerText=data.text;
+        document.getElementById("reply").innerText=data.reply;
+
+        setEmotionBadge(data.emotion);
+        speakReply(data.reply);
+    });
+}
+
+function setEmotionBadge(emotion){
+    let badge = document.getElementById("emotion");
+    badge.innerText = emotion;
+
+    badge.className = "emotion-badge";
+
+    if(emotion === "joy") badge.classList.add("joy");
+    else if(emotion === "sadness") badge.classList.add("sad");
+    else if(emotion === "anger") badge.classList.add("anger");
+    else if(emotion === "fear") badge.classList.add("fear");
+    else badge.classList.add("neutral");
+}
+
+function speakReply(text){
+
+    speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(text);
+
+    let voices = speechSynthesis.getVoices();
+    let selected = document.getElementById("voiceSelect").value;
+
+    let chosenVoice = null;
+
+    if(selected === "male_smooth"){
+        chosenVoice = voices.find(v => v.name.includes("Daniel"));
+    }
+    else if(selected === "female_soft"){
+        chosenVoice = voices.find(v => v.name.includes("Samantha"));
+    }
+    else{
+        chosenVoice = voices.find(v => v.lang === "en-GB");
+    }
+
+    if(chosenVoice){
+        speech.voice = chosenVoice;
+    }
+
+    speech.rate = 0.9;
+    speech.pitch = 0.95;
+
+    speechSynthesis.speak(speech);
+}
+
+function pauseSpeech(){ speechSynthesis.pause(); }
+function resumeSpeech(){ speechSynthesis.resume(); }
+function stopSpeech(){ speechSynthesis.cancel(); }
+
+// Logs
+function getLogs(){
+    let day=document.getElementById("daySelect").value;
+    fetch("/logs/"+day)
+    .then(res=>res.json())
+    .then(data=>{
+        let html="";
+        data.forEach(item=>{
+            html+=`
+            <div class="log-item">
+                <p>${item.date} ${item.time}</p>
+                <strong>${item.emotion}</strong>
+                <p>${item.text}</p>
+            </div>`;
+        });
+        document.getElementById("logs").innerHTML=html;
+    });
+}
+
+// Average
+function getAverage(){
+    fetch("/analysis/average")
+    .then(res=>res.json())
+    .then(data=>{
+        document.getElementById("analysisResult").innerHTML =
+        `<strong>Dominant Emotion:</strong> ${data.dominant_emotion}<br>
+         <strong>Positivity:</strong> ${data.positivity_ratio}<br>
+         <strong>Negativity:</strong> ${data.negativity_ratio}`;
+    });
+}
+
+// Feedback
+function getFeedback(){
+    fetch("/analysis/feedback")
+    .then(res=>res.json())
+    .then(data=>{
+        document.getElementById("analysisResult").innerHTML =
+        `<div style="white-space:pre-line">${data.feedback}</div>`;
+    });
+}
+</script>
+
+</body>
+</html>
